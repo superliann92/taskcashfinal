@@ -37,4 +37,6 @@ yarn-error.log
 /storage/logs/*.log
 /database/*.sqlite
 /database/*.sqlite-*
+/.postman/
+/postman/
 
