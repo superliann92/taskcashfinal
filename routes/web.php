@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -5,6 +6,7 @@ use Livewire\Volt\Volt;
 use App\Livewire\Categorias;
 use App\Livewire\Movimientos;
 use App\Livewire\Dashboard;
+use App\Livewire\Reportes;
 
 Route::middleware(['auth'])->group(function () {
 
@@ -13,6 +15,9 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('/movimientos', Movimientos::class)
         ->name('movimientos');
+
+    Route::get('/reportes', Reportes::class)
+        ->name('reportes');
 
 });
 

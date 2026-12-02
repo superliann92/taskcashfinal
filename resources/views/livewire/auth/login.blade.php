@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Auth\Events\Lockout;
@@ -11,6 +12,7 @@ use Livewire\Attributes\Validate;
 use Livewire\Volt\Component;
 
 new #[Layout('components.layouts.auth')] class extends Component {
+
     #[Validate('required|string|email')]
     public string $email = '';
 
@@ -19,32 +21,34 @@ new #[Layout('components.layouts.auth')] class extends Component {
 
     public bool $remember = false;
 
-    /**
-     * Handle an incoming authentication request.
-     */
     public function login(): void
     {
         $this->validate();
 
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt(['email' => $this->email, 'password' => $this->password], $this->remember)) {
+        if (! Auth::attempt([
+            'email' => $this->email,
+            'password' => $this->password
+        ], $this->remember)) {
+
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
-                'email' => __('auth.failed'),
+                'email' => 'El correo electrónico o la contraseña son incorrectos.',
             ]);
         }
 
         RateLimiter::clear($this->throttleKey());
+
         Session::regenerate();
 
-        $this->redirectIntended(default: route('dashboard', absolute: false), navigate: true);
+        $this->redirectIntended(
+            default: route('dashboard', absolute: false),
+            navigate: true
+        );
     }
 
-    /**
-     * Ensure the authentication request is not rate limited.
-     */
     protected function ensureIsNotRateLimited(): void
     {
         if (! RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
@@ -56,61 +60,104 @@ new #[Layout('components.layouts.auth')] class extends Component {
         $seconds = RateLimiter::availableIn($this->throttleKey());
 
         throw ValidationException::withMessages([
-            'email' => __('auth.throttle', [
-                'seconds' => $seconds,
-                'minutes' => ceil($seconds / 60),
-            ]),
+            'email' => "Demasiados intentos. Inténtalo nuevamente en {$seconds} segundos.",
         ]);
     }
 
-    /**
-     * Get the authentication rate limiting throttle key.
-     */
     protected function throttleKey(): string
     {
-        return Str::transliterate(Str::lower($this->email).'|'.request()->ip());
+        return Str::transliterate(
+            Str::lower($this->email).'|'.request()->ip()
+        );
     }
 }; ?>
 
 <div class="flex flex-col gap-6">
-    <x-auth-header title="Log in to your account" description="Enter your email and password below to log in" />
 
-    <!-- Session Status -->
-    <x-auth-session-status class="text-center" :status="session('status')" />
+    <div class="text-center">
 
-    <form wire:submit="login" class="flex flex-col gap-6">
-        <!-- Email Address -->
-        <flux:input wire:model="email" label="{{ __('Email address') }}" type="email" name="email" required autofocus autocomplete="email" placeholder="email@example.com" />
+        <h1 class="text-3xl font-bold text-[#102633]">
+            ¡Bienvenido de nuevo!
+        </h1>
 
-        <!-- Password -->
-        <div class="relative">
-            <flux:input
-                wire:model="password"
-                label="{{ __('Password') }}"
-                type="password"
-                name="password"
-                required
-                autocomplete="current-password"
-                placeholder="Password"
+        <p class="mt-2 text-sm text-zinc-500">
+            Inicia sesión para gestionar tus finanzas.
+        </p>
+
+    </div>
+
+    <x-auth-session-status
+        class="text-center"
+        :status="session('status')"
+    />
+
+    <form wire:submit="login" class="flex flex-col gap-5">
+
+        <flux:input
+            wire:model="email"
+            label="Correo electrónico"
+            type="email"
+            name="email"
+            required
+            autofocus
+            autocomplete="email"
+            placeholder="correo@ejemplo.com"
+        />
+
+        <flux:input
+            wire:model="password"
+            label="Contraseña"
+            type="password"
+            name="password"
+            required
+            autocomplete="current-password"
+            placeholder="Ingresa tu contraseña"
+            viewable
+        />
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+
+            <flux:checkbox
+                wire:model="remember"
+                label="Recordarme"
             />
 
             @if (Route::has('password.request'))
-                <x-text-link class="absolute right-0 top-0" href="{{ route('password.request') }}">
-                    {{ __('Forgot your password?') }}
-                </x-text-link>
+
+                <a
+                    href="{{ route('password.request') }}"
+                    class="text-sm font-medium text-[#009B77] hover:underline"
+                    wire:navigate
+                >
+                    ¿Olvidaste tu contraseña?
+                </a>
+
             @endif
+
         </div>
 
-        <!-- Remember Me -->
-        <flux:checkbox wire:model="remember" label="{{ __('Remember me') }}" />
+        <flux:button
+            variant="primary"
+            type="submit"
+            class="w-full !bg-[#009B77] !text-white hover:!bg-[#008566]"
+        >
+            Iniciar sesión
+        </flux:button>
 
-        <div class="flex items-center justify-end">
-            <flux:button variant="primary" type="submit" class="w-full">{{ __('Log in') }}</flux:button>
-        </div>
     </form>
 
-    <div class="space-x-1 text-center text-sm text-zinc-600 dark:text-zinc-400">
-        Don't have an account?
-        <x-text-link href="{{ route('register') }}">Sign up</x-text-link>
+    <div class="text-center text-sm text-zinc-600">
+
+        ¿No tienes una cuenta?
+
+        <a
+            href="{{ route('register') }}"
+            class="font-semibold text-[#009B77] hover:underline"
+            wire:navigate
+        >
+            Regístrate
+        </a>
+
     </div>
+
 </div>

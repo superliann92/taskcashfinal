@@ -53,6 +53,13 @@
             </flux:navlist>
 
             <flux:spacer />
+            <flux:navlist.item
+    icon="chart-bar"
+    :href="route('reportes')"
+    :current="request()->routeIs('reportes')"
+    wire:navigate>
+    Reportes
+</flux:navlist.item>
 
             <flux:navlist variant="outline">
 
